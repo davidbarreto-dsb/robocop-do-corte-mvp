@@ -5,7 +5,7 @@ on:
   push:
     branches:
       - main
-      - revisao/qualidade-codigo
+   
   workflow_dispatch:
 
 permissions:
