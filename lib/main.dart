@@ -14,9 +14,6 @@ const Color azulNeon = Color(0xFF00BFFF);
 const Color fundoEscuro = Color(0xFF101820);
 const Color dourado = Color(0xFFFFD700);
 
-
-
-
 // =====================================================
 // APLICATIVO E CONTROLE DA SESSÃO
 // =====================================================
@@ -29,6 +26,24 @@ class RobocopApp extends StatefulWidget {
 }
 
 class _RobocopAppState extends State<RobocopApp> {
+  double _escalaTexto = 1.0;
+
+  void _aumentarTexto() {
+    setState(() {
+      if (_escalaTexto < 1.4) {
+        _escalaTexto += 0.1;
+      }
+    });
+  }
+
+  void _diminuirTexto() {
+    setState(() {
+      if (_escalaTexto > 1.0) {
+        _escalaTexto -= 0.1;
+      }
+    });
+  }
+
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
   Cliente? _clienteAtual;
@@ -86,20 +101,27 @@ class _RobocopAppState extends State<RobocopApp> {
   }
 
   Future<void> _sair() async {
-  await AuthService.sair();
+    await AuthService.sair();
 
-  if (!mounted) return;
+    if (!mounted) return;
 
-  setState(() {
-    _clienteAtual = null;
-  });
-}
+    setState(() {
+      _clienteAtual = null;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       navigatorKey: _navigatorKey,
       debugShowCheckedModeBanner: false,
+      builder: (context, child) {
+        return MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(_escalaTexto)),
+          child: child!,
+        );
+      },
       title: 'Robocop do Corte',
       theme: ThemeData(
         brightness: Brightness.dark,
@@ -116,6 +138,9 @@ class _RobocopAppState extends State<RobocopApp> {
               onCadastrar: _abrirCadastro,
               onAgendar: _abrirAgendamento,
               onSair: _sair,
+              onAumentarTexto: _aumentarTexto,
+              onDiminuirTexto: _diminuirTexto,
+              escalaTexto: _escalaTexto,
             ),
     );
   }
@@ -131,6 +156,9 @@ class TelaInicial extends StatelessWidget {
   final VoidCallback onCadastrar;
   final VoidCallback onAgendar;
   final VoidCallback onSair;
+  final VoidCallback onAumentarTexto;
+  final VoidCallback onDiminuirTexto;
+  final double escalaTexto;
 
   const TelaInicial({
     super.key,
@@ -139,6 +167,9 @@ class TelaInicial extends StatelessWidget {
     required this.onCadastrar,
     required this.onAgendar,
     required this.onSair,
+    required this.onAumentarTexto,
+    required this.onDiminuirTexto,
+    required this.escalaTexto,
   });
 
   @override
@@ -192,6 +223,49 @@ class TelaInicial extends StatelessWidget {
                       color: Colors.white70,
                     ),
                   ),
+                  const SizedBox(height: 20),
+
+                  Semantics(
+                    label: 'Controles de tamanho do texto',
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconButton(
+                          tooltip: 'Diminuir tamanho do texto',
+                          onPressed: escalaTexto > 1.0 ? onDiminuirTexto : null,
+                          icon: const Text(
+                            'A−',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '${(escalaTexto * 100).round()}%',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Aumentar tamanho do texto',
+                          onPressed: escalaTexto < 1.4 ? onAumentarTexto : null,
+                          icon: const Text(
+                            'A+',
+                            style: TextStyle(
+                              color: dourado,
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 15),
                   const SizedBox(height: 35),
 
                   if (autenticado) ...[
